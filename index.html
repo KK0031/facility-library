@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#0f2744">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Facility Lib">
+  <meta name="description" content="Facility Engineering File Library">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon192.png">
+  <link rel="icon" type="image/png" href="icons/icon192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <title>Facility File Library</title>
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --navy:       #0f2744;
+      --navy-mid:   #1a3a5c;
+      --navy-soft:  #234b74;
+      --amber:      #f59e0b;
+      --amber-light:#fcd34d;
+      --bg:         #f0f4f8;
+      --surface:    #ffffff;
+      --border:     #e2e8f0;
+      --text:       #1e293b;
+      --muted:      #64748b;
+      --light:      #94a3b8;
+      --green:      #16a34a;
+      --red:        #dc2626;
+      --yellow:     #d97706;
+      --radius:     10px;
+      --safe-top:   env(safe-area-inset-top, 0px);
+      --safe-bottom:env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Sarabun', system-ui, sans-serif;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: var(--navy);
+      padding: calc(14px + var(--safe-top)) 16px 14px;
+      border-bottom: 2.5px solid var(--amber);
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px; height: 38px;
+      background: var(--amber);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      color: var(--amber-light);
+      font-size: 11px;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    .refresh-btn {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .refresh-btn:active { background: rgba(255,255,255,0.25); }
+    .refresh-btn.spinning { animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Search */
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--light);
+      pointer-events: none;
+      font-size: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 10px 40px 10px 38px;
+      color: #fff;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      -webkit-appearance: none;
+    }
+    .search-input:focus {
+      border-color: var(--amber);
+      background: rgba(255,255,255,0.18);
+    }
+    .search-input::placeholder { color: rgba(255,255,255,0.45); }
+
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .clear-search.show { display: flex; }
+
+    /* ===== FILTERS ===== */
+    .filters {
+      background: var(--surface);
+      padding: 10px 12px;
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter-select {
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .filter-select.active {
+      border-color: var(--navy-mid);
+      background: #dbeafe;
+      color: var(--navy-mid);
+      font-weight: 600;
+    }
+
+    /* ===== RESULT BAR ===== */
+    .result-bar {
+      background: var(--surface);
+      padding: 7px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .result-count {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sheet-link {
+      font-size: 12px;
+      color: var(--navy-mid);
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ===== CONTENT AREA ===== */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+    }
+
+    /* State views */
+    .state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      gap: 12px;
+      text-align: center;
+      height: 100%;
+    }
+
+    .state-emoji { font-size: 40px; }
+    .state-title { font-size: 15px; font-weight: 600; color: var(--muted); }
+    .state-hint  { font-size: 13px; color: var(--light); }
+
+    .spinner-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--navy-mid);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .retry-btn {
+      background: var(--navy-mid);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 20px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    /* ===== FILE CARDS ===== */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: box-shadow 0.15s, transform 0.1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card:active {
+      transform: scale(0.98);
+      box-shadow: none;
+    }
+
+    .card-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .card-body { flex: 1; min-width: 0; }
+
+    .card-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 6px;
+      word-break: break-word;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .badge-cat { background: #dbeafe; color: #1e40af; }
+    .badge-sys { background: #dcfce7; color: #166534; }
+    .badge-loc { background: #fef3c7; color: #92400e; }
+    .badge-src { background: #f1f5f9; color: #475569; }
+
+    .card-meta {
+      font-size: 11px;
+      color: var(--light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-active   { background: var(--green); }
+    .dot-draft    { background: var(--yellow); }
+    .dot-outdated { background: var(--red); }
+    .dot-archived { background: var(--light); }
+
+    .open-btn {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      align-self: center;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s;
+    }
+    .open-btn:active { background: var(--navy-soft); }
+    .open-btn.nas {
+      background: #475569;
+      font-size: 11px;
+    }
+    .open-btn.copied { background: var(--green); }
+
+    /* ===== INSTALL BANNER ===== */
+    .install-banner {
+      display: none;
+      position: fixed;
+      bottom: calc(16px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 600px;
+      background: var(--navy);
+      border: 1.5px solid var(--amber);
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      z-index: 100;
+      align-items: center;
+      gap: 10px;
+    }
+    .install-banner.show { display: flex; }
+    .install-text { color: #fff; font-size: 13px; flex: 1; }
+    .install-text strong { color: var(--amber-light); }
+    .install-btn {
+      background: var(--amber);
+      color: var(--navy);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .install-close {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px;
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-brand">
+        <div class="brand-icon">⚙️</div>
+        <div>
+          <div class="brand-title">Facility File Library</div>
+          <div class="brand-sub" id="subtitle">กำลังโหลด...</div>
+        </div>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" title="Refresh">↻</button>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="searchInput"
+        type="search" placeholder="ค้นหาชื่อไฟล์ หรือ tags..."
+        autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="clear-search" id="clearBtn">✕</button>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <select class="filter-select" id="fCat">
+      <option value="">📂 ทุก Category</option>
+    </select>
+    <select class="filter-select" id="fSys">
+      <option value="">⚙️ ทุก System</option>
+    </select>
+    <select class="filter-select" id="fStatus">
+      <option value="Active">🟢 Active</option>
+      <option value="">ทั้งหมด</option>
+      <option value="Draft">🟡 Draft</option>
+      <option value="Outdated">🔴 Outdated</option>
+      <option value="Archived">⚪ Archived</option>
+    </select>
+  </div>
+
+  <!-- RESULT BAR -->
+  <div class="result-bar">
+    <span class="result-count" id="countLabel">—</span>
+    <a class="sheet-link" id="sheetLink" href="#" target="_blank">
+      เปิด Google Sheet ↗
+    </a>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content" id="content">
+    <div class="state" id="stateLoading">
+      <div class="spinner-wrap">
+        <div class="spinner"></div>
+        <div class="state-title">กำลังโหลดข้อมูล...</div>
+      </div>
+    </div>
+    <div class="state" id="stateEmpty" style="display:none">
+      <div class="state-emoji">🔎</div>
+      <div class="state-title">ไม่พบไฟล์ที่ตรงกัน</div>
+      <div class="state-hint">ลองเปลี่ยน keyword หรือ filter</div>
+    </div>
+    <div class="state" id="stateError" style="display:none">
+      <div class="state-emoji">⚠️</div>
+      <div class="state-title" id="errorMsg">โหลดข้อมูลไม่ได้</div>
+      <div class="state-hint">ตรวจสอบ SHEET_ID และ API_KEY</div>
+      <button class="retry-btn" id="retryBtn">ลองใหม่อีกครั้ง</button>
+    </div>
+    <div class="card-list" id="cardList" style="display:none"></div>
+  </div>
+
+</div>
+
+<!-- INSTALL BANNER (PWA) -->
+<div class="install-banner" id="installBanner">
+  <div class="install-text">
+    <strong>เพิ่มไปที่หน้าจอหลัก</strong><br>ใช้งานได้เหมือน App
+  </div>
+  <button class="install-btn" id="installBtn">ติดตั้ง</button>
+  <button class="install-close" id="installClose">✕</button>
+</div>
+
+<script>
+// =============================================
+// CONFIG — 🔧 แก้ไขจุดนี้
+// =============================================
+const CONFIG = {
+  SHEET_ID:   '1pGgLpG5mPROAMsqMdShm-f8E9c0iZ2Hsn-_S6Mi4F_g',              // 🔧 ใส่ ID ของ Google Sheet
+  API_KEY:    'AIzaSyANtEHXi2Xzn8zkUDCU0RPPl9kUbevZb_U', // API Key
+  SHEET_NAME: 'Library',
+  CACHE_KEY:  'facilityLibCache',
+  CACHE_TIME: 'facilityLibTime',
+  CACHE_MS:   30 * 60 * 1000,  // cache 30 นาที
+};
+
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${CONFIG.SHEET_ID}`;
+
+const CAT_ICONS = {
+  'SOP':'📋','Drawing':'📐','Maintenance Record':'🔧',
+  'Vendor Manual':'📖','Report/Log':'📊','Permit/Certificate':'🏅',
+};
+const STATUS_DOT = {
+  'Active':'dot-active','Draft':'dot-draft',
+  'Outdated':'dot-outdated','Archived':'dot-archived',
+};
+
+let allFiles = [];
+let deferredInstallPrompt = null;
+
+// =============================================
+// INIT
+// =============================================
+document.addEventListener('DOMContentLoaded', async () => {
+  document.getElementById('sheetLink').href = SHEET_URL;
+
+  // Events
+  document.getElementById('searchInput').addEventListener('input', onSearch);
+  document.getElementById('clearBtn').addEventListener('click', clearSearch);
+  document.getElementById('refreshBtn').addEventListener('click', () => loadData(true));
+  document.getElementById('retryBtn').addEventListener('click', () => loadData(true));
+  document.getElementById('fCat').addEventListener('change', e => { markActive(e.target); render(); });
+  document.getElementById('fSys').addEventListener('change', e => { markActive(e.target); render(); });
+  document.getElementById('fStatus').addEventListener('change', e => { markActive(e.target); render(); });
+
+  // PWA Install prompt
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    document.getElementById('installBanner').classList.add('show');
+  });
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') hideBanner();
+    deferredInstallPrompt = null;
+  });
+  document.getElementById('installClose').addEventListener('click', hideBanner);
+
+  await loadData(false);
+});
+
+function hideBanner() {
+  document.getElementById('installBanner').classList.remove('show');
+}
+
+// =============================================
+// LOAD DATA
+// =============================================
+async function loadData(force) {
+  showView('loading');
+  setSpinning(true);
+
+  if (!force) {
+    const cached = getCache();
+    if (cached) {
+      allFiles = cached;
+      buildFilters();
+      render();
+      setSubtitle(`${allFiles.length} ไฟล์ · จาก cache`);
+      setSpinning(false);
+      return;
+    }
+  }
+
+  try {
+    const range  = encodeURIComponent(`${CONFIG.SHEET_NAME}!A1:L500`);
+    const url    = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SHEET_ID}/values/${range}?key=${CONFIG.API_KEY}`;
+    const res    = await fetch(url);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.error?.message || `HTTP ${res.status}`);
+    }
+    const json = await res.json();
+    const rows = json.values || [];
+
+    if (rows.length < 2) {
+      allFiles = [];
+    } else {
+      const headers = rows[0];
+      allFiles = rows.slice(1)
+        .filter(r => r[0])
+        .map(r => {
+          const o = {};
+          headers.forEach((h, i) => o[h] = r[i] || '');
+          return o;
+        });
+    }
+
+    saveCache(allFiles);
+    buildFilters();
+    render();
+    setSubtitle(`${allFiles.length} ไฟล์ · อัปเดตแล้ว`);
+
+  } catch (err) {
+    showView('error');
+    document.getElementById('errorMsg').textContent = `โหลดไม่ได้: ${err.message}`;
+    setSubtitle('เกิดข้อผิดพลาด');
+  }
+
+  setSpinning(false);
+}
+
+// =============================================
+// FILTERS
+// =============================================
+function buildFilters() {
+  const cats = [...new Set(allFiles.map(f => f['Category']).filter(Boolean))].sort();
+  const syss = [...new Set(allFiles.map(f => f['System']).filter(Boolean))].sort();
+  fillSelect('fCat', cats, '📂 ทุก Category');
+  fillSelect('fSys', syss, '⚙️ ทุก System');
+}
+
+function fillSelect(id, vals, placeholder) {
+  const sel = document.getElementById(id);
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">${placeholder}</option>`;
+  vals.forEach(v => {
+    const o = document.createElement('option');
+    o.value = v; o.textContent = v;
+    if (v === cur) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function markActive(sel) {
+  sel.classList.toggle('active', sel.value !== '' && sel.value !== 'Active');
+}
+
+// =============================================
+// RENDER
+// =============================================
+function render() {
+  const q       = document.getElementById('searchInput').value.toLowerCase().trim();
+  const fCat    = document.getElementById('fCat').value;
+  const fSys    = document.getElementById('fSys').value;
+  const fStatus = document.getElementById('fStatus').value;
+
+  const filtered = allFiles.filter(f => {
+    if (fCat    && f['Category'] !== fCat)    return false;
+    if (fSys    && f['System']   !== fSys)    return false;
+    if (fStatus && f['Status']   !== fStatus) return false;
+    if (q) {
+      const hay = [f['File Name'],f['Tags'],f['ID'],f['Notes'],f['Owner']].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('countLabel').textContent = `${filtered.length} ไฟล์`;
+
+  if (filtered.length === 0) { showView('empty'); return; }
+
+  showView('list');
+  const list = document.getElementById('cardList');
+  list.innerHTML = filtered.map(buildCard).join('');
+
+  list.querySelectorAll('.open-btn').forEach(btn => {
+    btn.addEventListener('click', () => handleOpen(btn));
+  });
+}
+
+// =============================================
+// BUILD CARD
+// =============================================
+function buildCard(f) {
+  const icon     = CAT_ICONS[f['Category']] || '📄';
+  const dotCls   = STATUS_DOT[f['Status']] || 'dot-archived';
+  const isNAS    = f['Source'] === 'NAS';
+  const btnLabel = isNAS ? '📋 Copy' : 'เปิด ↗';
+  const btnCls   = isNAS ? 'open-btn nas' : 'open-btn';
+  const updated  = f['Last Updated'] ? `อัปเดต ${f['Last Updated']}` : '';
+
+  return `
+    <div class="card">
+      <div class="card-icon">${icon}</div>
+      <div class="card-body">
+        <div class="card-name">${esc(f['File Name'])}</div>
+        <div class="card-badges">
+          ${f['Category'] ? `<span class="badge badge-cat">${esc(f['Category'])}</span>` : ''}
+          ${f['System']   ? `<span class="badge badge-sys">${esc(f['System'])}</span>`   : ''}
+          ${f['Location'] ? `<span class="badge badge-loc">${esc(f['Location'])}</span>` : ''}
+          ${f['Source']   ? `<span class="badge badge-src">${esc(f['Source'])}</span>`   : ''}
+        </div>
+        <div class="card-meta">
+          <div class="status-dot ${dotCls}"></div>
+          <span>${esc(f['Status'])}${updated ? ' · ' + updated : ''}</span>
+        </div>
+      </div>
+      <button class="${btnCls}" data-url="${esc(f['URL'])}" data-nas="${isNAS}">${btnLabel}</button>
+    </div>`;
+}
+
+// =============================================
+// OPEN / COPY
+// =============================================
+function handleOpen(btn) {
+  const url   = btn.dataset.url;
+  const isNAS = btn.dataset.nas === 'true';
+  if (!url) return;
+
+  if (isNAS) {
+    navigator.clipboard.writeText(url).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✅ Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+    });
+  } else {
+    window.open(url, '_blank');
+  }
+}
+
+// =============================================
+// SEARCH
+// =============================================
+function onSearch() {
+  const val = document.getElementById('searchInput').value;
+  const clearBtn = document.getElementById('clearBtn');
+  clearBtn.classList.toggle('show', val.length > 0);
+  render();
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('clearBtn').classList.remove('show');
+  render();
+}
+
+// =============================================
+// CACHE (localStorage)
+// =============================================
+function getCache() {
+  try {
+    const t = localStorage.getItem(CONFIG.CACHE_TIME);
+    if (!t || Date.now() - parseInt(t) > CONFIG.CACHE_MS) return null;
+    const d = localStorage.getItem(CONFIG.CACHE_KEY);
+    return d ? JSON.parse(d) : null;
+  } catch { return null; }
+}
+
+function saveCache(data) {
+  try {
+    localStorage.setItem(CONFIG.CACHE_KEY, JSON.stringify(data));
+    localStorage.setItem(CONFIG.CACHE_TIME, Date.now().toString());
+  } catch {}
+}
+
+// =============================================
+// UI HELPERS
+// =============================================
+function showView(v) {
+  document.getElementById('stateLoading').style.display = v==='loading' ? 'flex'  : 'none';
+  document.getElementById('stateEmpty').style.display   = v==='empty'   ? 'flex'  : 'none';
+  document.getElementById('stateError').style.display   = v==='error'   ? 'flex'  : 'none';
+  document.getElementById('cardList').style.display     = v==='list'    ? 'flex'  : 'none';
+}
+
+function setSubtitle(t) { document.getElementById('subtitle').textContent = t; }
+
+function setSpinning(on) {
+  document.getElementById('refreshBtn').classList.toggle('spinning', on);
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
